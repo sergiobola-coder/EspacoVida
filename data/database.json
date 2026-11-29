@@ -1,0 +1,146 @@
+{
+  "settings": {
+    "clinicName": "EspaçoVida",
+    "clinicTagline": "Saúde • Estética • Bem-Estar",
+    "receptionName": "Débora",
+    "receptionPhone": "319860668785",
+    "adminPassword": "admin123",
+    "address": "Av. Principal, 1000 - Centro",
+    "workingHours": {
+      "start": "08:00",
+      "end": "19:00",
+      "interval": 30
+    },
+    "revenueResetAt": "2026-11-27T23:36:42.471Z"
+  },
+  "services": [
+    {
+      "id": "srv-1",
+      "name": "Limpeza de Pele Profunda com Hidratação",
+      "category": "Estética Facial",
+      "duration": 60,
+      "price": 140.01,
+      "description": "Higienização profunda, vapor de ozônio, extração manual cuidadosa, máscara calmante e hidratação profunda.",
+      "featured": true,
+      "sobConsulta": false
+    },
+    {
+      "id": "srv-2",
+      "name": "Peeling de Diamante + Revitalização",
+      "category": "Estética Facial",
+      "duration": 50,
+      "price": 160,
+      "description": "Microdermoabrasão suave para renovação celular, estímulo de colágeno e atenuação de linhas finas.",
+      "featured": true
+    },
+    {
+      "id": "srv-3",
+      "name": "Toxina Botulínica (Botox) - Aplicação & Avaliação",
+      "category": "Estética Facial",
+      "duration": 45,
+      "price": 850,
+      "description": "Prevenção e atenuação de rugas dinâmicas em testa, glabela e pés de galinha com produto de alta qualidade.",
+      "featured": true
+    },
+    {
+      "id": "srv-4",
+      "name": "Drenagem Linfática Corporal Manual",
+      "category": "Estética Corporal",
+      "duration": 60,
+      "price": 130,
+      "description": "Técnica suave e rítmica que reduz retenção de líquidos, melhora a circulação e alivia o cansaço das pernas.",
+      "featured": true
+    },
+    {
+      "id": "srv-5",
+      "name": "Massagem Relaxante com Aromaterapia",
+      "category": "Saúde & Bem-Estar",
+      "duration": 60,
+      "price": 120,
+      "description": "Manobras firmes e suaves com óleos essenciais terapêuticos para alívio de tensões, estresse e dores musculares.",
+      "featured": true
+    },
+    {
+      "id": "srv-6",
+      "name": "Massagem Modeladora Turbo + Termoterapia",
+      "category": "Estética Corporal",
+      "duration": 50,
+      "price": 150,
+      "description": "Massagem vigorosa voltada para redução de medidas, contorno corporal e combate à celulite.",
+      "featured": false
+    },
+    {
+      "id": "srv-7",
+      "name": "Consulta Nutricional Clínica & Estética",
+      "category": "Saúde & Bem-Estar",
+      "duration": 60,
+      "price": 200,
+      "description": "Avaliação por bioimpedância, plano alimentar individualizado e acompanhamento para saúde e estética.",
+      "featured": false
+    },
+    {
+      "id": "srv-8",
+      "name": "Fisioterapia Dermatofuncional / Pós-Operatório",
+      "category": "Saúde & Bem-Estar",
+      "duration": 60,
+      "price": 180,
+      "description": "Tratamento especializado para recuperação de cirurgias plásticas, fibroses e regeneração tecidual.",
+      "featured": false
+    },
+    {
+      "id": "srv-1795821619488",
+      "name": "💕💕💕💕💕💕💕 Promoção ❤️❤️❤️❤️❤️❤️❤️",
+      "category": "Promoção",
+      "duration": 60,
+      "price": 120,
+      "description": "Faça um Botox e ganhe 10 minitor massagem corporal",
+      "featured": false,
+      "sobConsulta": false
+    },
+    {
+      "id": "srv-1795842128636",
+      "name": "Consulta Medica",
+      "category": "Medicina",
+      "duration": 60,
+      "price": 0,
+      "description": "Consulta",
+      "featured": false,
+      "sobConsulta": true
+    }
+  ],
+  "professionals": [
+    {
+      "id": "prof-1795820782373",
+      "name": "Dr. Ricardo Bezerra",
+      "role": "Psiquiatra",
+      "registry": "CRM11111",
+      "specialties": [
+        "Psiquiatra e Clinico Geral"
+      ],
+      "avatar": "👩‍⚕️"
+    }
+  ],
+  "appointments": [],
+  "patients": [
+    {
+      "id": "pat-1795822256609",
+      "name": "sergio",
+      "phone": "33999816861",
+      "email": "",
+      "cpf": "",
+      "birthDate": "",
+      "allergies": "Nenhuma informada",
+      "totalAppointments": 1,
+      "lastVisit": "2026-11-27",
+      "records": [
+        {
+          "id": "rec-1795822271617",
+          "date": "2026-11-27",
+          "professional": "Débora",
+          "service": "Evolução Clínica",
+          "notes": "asdadasdsad"
+        }
+      ]
+    }
+  ]
+}

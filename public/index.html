@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <script>
+    // Forçar remoção de qualquer cache antigo de nomes no navegador
+    (function() {
+      try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const k = localStorage.key(i);
+          const v = localStorage.getItem(k);
+          if (k && (/harmonia/i.test(k) || (v && /harmonia/i.test(v)))) {
+            localStorage.removeItem(k);
+          }
+        }
+        localStorage.removeItem('harmonia_corpo_db');
+        localStorage.removeItem('espaco_harmonia_db');
+      } catch(e) {}
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>EspaçoVida - Saúde, Estética e Bem-Estar</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css?v=3.0.0">
+  <link rel="icon" type="image/png" href="logo.png">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand-wrapper" onclick="switchView('patient')">
+        <img src="logo.png" alt="EspaçoVida" class="brand-logo" style="height: 52px; width: auto; object-fit: contain;">
+        <div class="brand-text">
+          <span class="brand-title">EspaçoVida</span>
+          <span class="brand-subtitle">Saúde • Estética • Bem-Estar</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+    <!-- ==================== 1. VISÃO DO PACIENTE (CLIENTE) ==================== -->
+    <section id="patientView">
+      <!-- Hero Banner -->
+      <div class="hero-banner">
+        <span class="hero-tag">Clínica Integrada</span>
+        <h1 class="hero-title">Realce sua melhor versão com <span>saúde e elegância</span></h1>
+        <p class="hero-desc">
+          Agende sua consulta ou procedimento estético com nossos especialistas de forma simples e rápida.
+        </p>
+        <div class="quick-action-bar">
+          <button class="btn btn-primary" onclick="startBooking()">
+            📅 Agendar Minha Consulta
+          </button>
+          <a id="btnZapDeboraHero" href="https://api.whatsapp.com/send?phone=55319860668785" target="_blank" class="btn btn-whatsapp">
+            💬 Falar com Débora (Recepção)
+          </a>
+          <button class="btn btn-outline" onclick="openMyBookingsModal()">
+            🔍 Consultar Meus Agendamentos
+          </button>
+        </div>
+      </div>
+
+      <!-- Section: Catálogo de Serviços -->
+      <div class="section-header">
+        <h2 class="section-title">Nossos Procedimentos e Consultas</h2>
+        <span class="section-badge" id="servicesCountBadge">Carregando tratamentos...</span>
+      </div>
+
+      <!-- Category Filter Chips (Rendered dynamically) -->
+      <div class="category-chips" id="categoryChips">
+        <!-- Rendered via JS -->
+      </div>
+
+      <!-- Services Grid -->
+      <div class="services-grid" id="servicesGrid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 2. VISÃO DA RECEPÇÃO / ADMIN ==================== -->
+    
+  </main>
+    <footer style="text-align: center; padding: 2rem 1rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border-light); margin-top: 3rem;">
+      <p>© EspaçoVida - Saúde, Estética e Bem-Estar</p>
+      
+    </footer>
+    
+
+  <!-- ==================== MODAIS ==================== -->
+
+  <!-- 1. MODAL: AGENDAMENTO PASSO A PASSO (CLIENTE) -->
+  <div id="bookingModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="bookingModalTitle">Agendar Consulta</h3>
+        <button class="modal-close" onclick="closeModal('bookingModal')">&times;</button>
+      </div>
+
+      <!-- Stepper indicator (Clickable) -->
+      <div style="padding: 1rem 1.5rem 0.5rem 1.5rem;">
+        <div class="stepper">
+          <div class="step-item active" id="stepIndicator1" onclick="goToWizardStep(1)" style="cursor: pointer;">
+            <div class="step-circle">1</div>
+            <span class="step-label">Procedimento</span>
+          </div>
+          <div class="step-item" id="stepIndicator2" onclick="goToWizardStep(2)" style="cursor: pointer;">
+            <div class="step-circle">2</div>
+            <span class="step-label">Médico</span>
+          </div>
+          <div class="step-item" id="stepIndicator3" onclick="goToWizardStep(3)" style="cursor: pointer;">
+            <div class="step-circle">3</div>
+            <span class="step-label">Data e Hora</span>
+          </div>
+          <div class="step-item" id="stepIndicator4" onclick="goToWizardStep(4)" style="cursor: pointer;">
+            <div class="step-circle">4</div>
+            <span class="step-label">Seus Dados</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- STEP 1: Escolha do Serviço -->
+        <div id="wizardStep1" class="wizard-step">
+          <label class="form-label">Selecione o Procedimento ou Tratamento Desejado:</label>
+          <div class="form-group" style="margin-top: 0.5rem;">
+            <select id="wzServiceSelect" class="form-control" onchange="onWizardServiceChange()">
+              <!-- Options loaded by JS -->
+            </select>
+          </div>
+          <div id="wzServiceDetails" style="background: var(--bg-main); padding: 1rem; border-radius: var(--radius-sm); margin-top: 1rem; border-left: 3px solid var(--primary);">
+            <!-- Details rendered by JS -->
+          </div>
+        </div>
+
+        <!-- STEP 2: Escolha do Médico -->
+        <div id="wizardStep2" class="wizard-step" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label class="form-label" style="margin-bottom: 0;">Escolha o Profissional / Especialista:</label>
+            <small style="color: var(--text-muted);">Toque no profissional desejado</small>
+          </div>
+
+          <!-- Visual Doctor Selection Cards -->
+          <div id="wzDoctorCardsList" style="display: flex; flex-direction: column; gap: 0.65rem; margin-top: 0.75rem;">
+            <!-- Populated dynamically with doctor cards by JS -->
+          </div>
+
+          <!-- Hidden/Accessible select fallback -->
+          <select id="wzDoctorSelect" style="display: none;" onchange="onWizardDoctorChange()">
+            <!-- Options loaded by JS -->
+          </select>
+
+          <div id="wzDoctorDetails" style="background: var(--bg-main); padding: 0.85rem; border-radius: var(--radius-sm); margin-top: 0.85rem; border-left: 3px solid var(--secondary); display: none;">
+            <!-- Details rendered by JS -->
+          </div>
+        </div>
+
+        <!-- STEP 3: Data e Hora -->
+        <div id="wizardStep3" class="wizard-step" style="display: none;">
+          <div class="form-group">
+            <label class="form-label">Selecione o Dia da Consulta:</label>
+            <input type="date" id="wzDateInput" class="form-control" onchange="generateTimeSlots()">
+          </div>
+          <div class="form-group" style="margin-top: 1rem;">
+            <label class="form-label">Horários Disponíveis:</label>
+            <div class="slots-grid" id="wzSlotsGrid">
+              <!-- Rendered slots -->
+            </div>
+            <small style="color: var(--text-muted); margin-top: 4px;">Selecione um dos horários em verde acima.</small>
+          </div>
+        </div>
+
+        <!-- STEP 4: Dados do Paciente -->
+        <div id="wizardStep4" class="wizard-step" style="display: none;">
+          <div class="form-group">
+            <label class="form-label">Seu Nome Completo *</label>
+            <input type="text" id="wzPatientName" class="form-control" placeholder="Ex: Maria de Souza">
+          </div>
+          <div class="form-group">
+            <label class="form-label">WhatsApp com DDD *</label>
+            <input type="tel" id="wzPatientPhone" class="form-control" placeholder="(31) 98888-7777">
+          </div>
+          <div class="form-group">
+            <label class="form-label">CPF (Opcional)</label>
+            <input type="text" id="wzPatientCpf" class="form-control" placeholder="000.000.000-00">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Observações ou queixas principais (Opcional)</label>
+            <textarea id="wzPatientNotes" class="form-control" rows="2" placeholder="Ex: Gostaria de focar na região da testa, ou tenho pele sensível..."></textarea>
+          </div>
+        </div>
+
+        <!-- STEP 5: Sucesso & Envio WhatsApp Débora -->
+        <div id="wizardStep5" class="wizard-step" style="display: none; text-align: center; padding: 1rem 0;">
+          <div style="font-size: 3.5rem; margin-bottom: 0.5rem;">🎉</div>
+          <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Agendamento Registrado com Sucesso!</h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem;">
+            Sua solicitação foi registrada no sistema. Clique abaixo para enviar o aviso instantâneo no WhatsApp da <strong>Débora</strong> na recepção:
+          </p>
+
+          <div id="wzSummaryCard" style="background: var(--bg-main); padding: 1rem; border-radius: var(--radius-sm); text-align: left; margin-bottom: 1.5rem; font-size: 0.9rem;">
+            <!-- Summary rendered here -->
+          </div>
+
+          <a id="btnSendZapDebora" href="#" target="_blank" class="btn btn-whatsapp" style="width: 100%; font-size: 1.05rem; padding: 12px; box-sizing: border-box;">
+            💬 Enviar Confirmação para Débora no WhatsApp (31) 98606-68785
+          </a>
+
+          <button type="button" class="btn btn-primary" onclick="finishAndResetBooking()" style="width: 100%; margin-top: 0.75rem; padding: 12px; font-size: 1rem; box-sizing: border-box;">
+            ✅ Concluir e Voltar ao Início
+          </button>
+        </div>
+
+        <div class="modal-actions" id="wizardButtons">
+          <button id="btnWzPrev" class="btn btn-outline" onclick="prevWizardStep()" style="display: none;">Voltar</button>
+          <div style="flex: 1;"></div>
+          <button id="btnWzNext" class="btn btn-primary" onclick="nextWizardStep()">Continuar ➔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MODAL: EDITAR / ADICIONAR MÉDICO (ADMIN) -->
+  <div id="doctorModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="doctorModalTitle">Cadastrar Médico / Especialista</h3>
+        <button class="modal-close" onclick="closeModal('doctorModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="docEditId">
+        <div class="form-group">
+          <label class="form-label">Nome Completo *</label>
+          <input type="text" id="docName" class="form-control" placeholder="Ex: Dra. Mariana Costa">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cargo / Especialidade Principal *</label>
+          <input type="text" id="docRole" class="form-control" placeholder="Ex: Médica Dermatologista, Biomédica...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Registro Profissional (CRM, CRBM, CREFITO)</label>
+          <input type="text" id="docRegistry" class="form-control" placeholder="Ex: CRM-MG 188.742">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Áreas de Atuação (separadas por vírgula)</label>
+          <input type="text" id="docSpecialties" class="form-control" placeholder="Ex: Botox, Peeling, Limpeza de Pele">
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal('doctorModal')">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveDoctor()">Salvar Médico</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. MODAL: EDITAR / ADICIONAR SERVIÇO (ADMIN) -->
+  <div id="serviceModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="serviceModalTitle">Cadastrar Procedimento</h3>
+        <button class="modal-close" onclick="closeModal('serviceModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="srvEditId">
+        <div class="form-group">
+          <label class="form-label">Nome do Procedimento *</label>
+          <input type="text" id="srvName" class="form-control" placeholder="Ex: Limpeza de Pele Profunda">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Categoria do Procedimento *</label>
+          <input type="text" id="srvCategory" list="categoriesDatalist" class="form-control" placeholder="Digite uma nova categoria ou selecione uma existente...">
+          <datalist id="categoriesDatalist">
+            <!-- Populated dynamically by JS -->
+          </datalist>
+          <small style="color: var(--text-muted); font-size: 0.78rem;">Você pode digitar livremente qualquer nova categoria (ex: Harmonização, Massagens, Nutrição, etc).</small>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label">Duração (minutos)</label>
+            <input type="number" id="srvDuration" class="form-control" value="60">
+          </div>
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <label class="form-label" style="margin-bottom: 0;">Preço do Procedimento</label>
+              <div style="display: flex; align-items: center; gap: 6px; background: #F0F9FF; padding: 4px 10px; border-radius: 8px; border: 1.5px solid #BAE6FD;">
+                <input type="checkbox" id="srvSobConsulta" style="width: 18px; height: 18px; cursor: pointer; accent-color: #0284C7;" onchange="toggleSobConsulta(this.checked)">
+                <label for="srvSobConsulta" style="font-size: 0.82rem; font-weight: 700; color: #0284C7; cursor: pointer; margin: 0; user-select: none;">
+                  💬 Preço Sob Consulta
+                </label>
+              </div>
+            </div>
+            <input type="number" step="0.01" id="srvPrice" class="form-control" placeholder="150.00">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descrição do Procedimento</label>
+          <textarea id="srvDesc" class="form-control" rows="3" placeholder="Benefícios, etapas e indicações..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal('serviceModal')">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveService()">Salvar Procedimento</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. MODAL: EDITAR AGENDAMENTO (ADMIN) -->
+  <div id="editAptModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Editar Agendamento</h3>
+        <button class="modal-close" onclick="closeModal('editAptModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editAptId">
+        <div class="form-group">
+          <label class="form-label">Paciente</label>
+          <input type="text" id="editAptPatient" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Telefone</label>
+          <input type="text" id="editAptPhone" class="form-control">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label">Data</label>
+            <input type="date" id="editAptDate" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Horário</label>
+            <input type="text" id="editAptTime" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Médico / Profissional</label>
+          <select id="editAptDoctor" class="form-control"></select>
+        </div>
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label">Procedimento</label>
+            <select id="editAptService" class="form-control" onchange="onEditAptServiceChange()"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Valor Cobrado (R$)</label>
+            <input type="number" step="0.01" id="editAptPrice" class="form-control" placeholder="150.00">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="editAptStatus" class="form-control">
+              <option value="Confirmado">Confirmado</option>
+              <option value="Em Atendimento">Em Atendimento</option>
+              <option value="Pendente">Pendente</option>
+              <option value="Concluído">Concluído</option>
+              <option value="Cancelado">Cancelado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Forma de Pagamento</label>
+            <select id="editAptPayment" class="form-control">
+              <option value="Pendente">Pendente</option>
+              <option value="PIX">PIX</option>
+              <option value="Cartão de Crédito">Cartão de Crédito</option>
+              <option value="Cartão de Débito">Cartão de Débito</option>
+              <option value="Dinheiro">Dinheiro</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observações</label>
+          <textarea id="editAptNotes" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" style="color: var(--danger);" onclick="deleteAppointment()">Excluir</button>
+          <div style="flex:1"></div>
+          <button class="btn btn-outline" onclick="closeModal('editAptModal')">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveAppointmentEdit()">Salvar Alterações</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. MODAL: PRONTUÁRIO / DETALHES DO PACIENTE (ADMIN) -->
+  <div id="patientDossierModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="patientDossierTitle">Ficha do Paciente</h3>
+        <button class="modal-close" onclick="closeModal('patientDossierModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="dosPatientId">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label">Nome Completo</label>
+            <input type="text" id="dosPatientName" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Telefone / WhatsApp</label>
+            <input type="text" id="dosPatientPhone" class="form-control">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label">CPF</label>
+            <input type="text" id="dosPatientCpf" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Data de Nascimento</label>
+            <input type="date" id="dosPatientBirth" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Alergias & Observações Médicas</label>
+          <textarea id="dosPatientAllergies" class="form-control" rows="2"></textarea>
+        </div>
+        <div style="display: flex; gap: 0.5rem; justify-content: space-between;">
+          <button class="btn btn-primary" onclick="savePatientDetails()">
+            💾 Salvar Alterações do Paciente
+          </button>
+          <button class="btn btn-outline" style="color: var(--danger);" onclick="deleteCurrentPatient()">
+            🗑️ Excluir Paciente
+          </button>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border); margin: 0.5rem 0;">
+
+        <!-- Evolução Clínica / Prontuário -->
+        <h4 style="color: var(--primary);">Histórico de Evolução Clínica</h4>
+        <div class="form-group" style="background: var(--bg-main); padding: 1rem; border-radius: var(--radius-sm);">
+          <label class="form-label">Adicionar Nova Anotação / Conduta Clínica:</label>
+          <textarea id="newRecordNotes" class="form-control" rows="2" placeholder="Descreva os achados, parâmetros utilizados, produto ou orientações pós-procedimento..."></textarea>
+          <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+            <button class="btn btn-secondary" onclick="addClinicalRecord()">➕ Adicionar ao Prontuário</button>
+          </div>
+        </div>
+
+        <div id="patientRecordsList" style="display: flex; flex-direction: column; gap: 0.75rem; max-height: 250px; overflow-y: auto;">
+          <!-- Records list -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. MODAL: MEUS AGENDAMENTOS (PACIENTE) -->
+  <div id="myBookingsModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Consultar Meus Agendamentos</h3>
+        <button class="modal-close" onclick="closeModal('myBookingsModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Digite seu número de WhatsApp / Telefone:</label>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="tel" id="myPhoneSearchInput" class="form-control" placeholder="(31) 98888-7777">
+            <button class="btn btn-primary" onclick="searchMyBookings()">Buscar</button>
+          </div>
+        </div>
+        <div id="myBookingsList" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+          <p style="color: var(--text-muted); font-size: 0.9rem; text-align: center;">
+            Insira o seu telefone acima para visualizar suas consultas agendadas.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. MODAL: LOGIN DO ADMINISTRADOR (SENHA) -->
+  <div id="adminLoginModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3 class="modal-title">🔒 Acesso Administrativo</h3>
+        <button class="modal-close" onclick="closeModal('adminLoginModal')">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align: center;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔐</div>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+          Área restrita à recepção e administração da clínica. Digite a senha para continuar:
+        </p>
+        <div class="form-group" style="text-align: left;">
+          <label class="form-label">Senha do Administrador</label>
+          <input type="password" id="adminPasswordInput" class="form-control" placeholder="Digite sua senha..." onkeydown="if(event.key==='Enter') verifyAdminPassword()">
+        </div>
+        <div class="modal-actions" style="margin-top: 1.5rem;">
+          <button class="btn btn-outline" onclick="closeModal('adminLoginModal')">Cancelar</button>
+          <button class="btn btn-primary" onclick="verifyAdminPassword()" style="flex: 1;">Entrar no Painel ➔</button>
+        </div>
+        <small style="color: var(--text-muted); display: block; margin-top: 1rem; font-size: 0.75rem;">
+          Senha padrão inicial: <strong>admin123</strong> (pode ser alterada em Configurações).
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. MODAL: CADASTRAR NOVO PACIENTE (ADMIN) -->
+  <div id="newPatientModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 class="modal-title">➕ Cadastrar Novo Paciente</h3>
+        <button class="modal-close" onclick="closeModal('newPatientModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nome Completo do Paciente *</label>
+          <input type="text" id="newPatName" class="form-control" placeholder="Ex: Patrícia Alves">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label">WhatsApp / Telefone *</label>
+            <input type="tel" id="newPatPhone" class="form-control" placeholder="(31) 98888-7777">
+          </div>
+          <div class="form-group">
+            <label class="form-label">CPF</label>
+            <input type="text" id="newPatCpf" class="form-control" placeholder="000.000.000-00">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Data de Nascimento</label>
+          <input type="date" id="newPatBirth" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Alergias / Queixas / Observações</label>
+          <textarea id="newPatAllergies" class="form-control" rows="2" placeholder="Alergia a cosméticos, medicamentos ou histórico de saúde..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal('newPatientModal')">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveNewPatient()">Salvar Paciente</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. MODAL: CENTRAL DE DECISÃO DE LEMBRETES DO DIA ANTERIOR (WHATSAPP) -->
+  <div id="tomorrowRemindersModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 class="modal-title">⏰ Central de Lembretes - Consultas de Amanhã</h3>
+        <button class="modal-close" onclick="closeModal('tomorrowRemindersModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background: #FEF3C7; border: 1px solid #FCD34D; border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 0.6rem;">
+          <span style="font-size: 1.25rem;">🛡️</span>
+          <div style="font-size: 0.85rem; color: #92400E; line-height: 1.4;">
+            <strong>Envio sob total controle da administradora:</strong> O sistema <u>NÃO</u> envia mensagens automaticamente. Você decide individualmente para cada paciente se deseja enviar o lembrete de confirmação no WhatsApp ou se prefere não enviar.
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);" id="tomorrowModalSubheading">
+            Consultas agendadas para amanhã:
+          </div>
+          <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+            <button class="btn btn-outline" style="font-size: 0.75rem; padding: 4px 8px;" onclick="filterReminderList('all')">Todas</button>
+            <button class="btn btn-outline" style="font-size: 0.75rem; padding: 4px 8px;" onclick="filterReminderList('pending')">⏳ Pendentes</button>
+            <button class="btn btn-outline" style="font-size: 0.75rem; padding: 4px 8px;" onclick="filterReminderList('sent')">✅ Enviadas</button>
+            <button class="btn btn-outline" style="font-size: 0.75rem; padding: 4px 8px;" onclick="filterReminderList('dismissed')">🚫 Não Enviar</button>
+          </div>
+        </div>
+
+        <div id="tomorrowRemindersList" style="display: flex; flex-direction: column; gap: 0.75rem; max-height: 380px; overflow-y: auto; padding-right: 4px;">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="modal-actions" style="margin-top: 1.2rem; justify-content: space-between; flex-wrap: wrap;">
+          <button class="btn btn-outline" style="font-size: 0.82rem; color: #DC2626;" onclick="dismissAllTomorrowReminders()">
+            🚫 Marcar Pendentes como "Não Enviar"
+          </button>
+          <button class="btn btn-outline" onclick="closeModal('tomorrowRemindersModal')">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. MODAL: CONFIRMAÇÃO DE ENVIO DE WHATSAPP PELA ADMINISTRADORA -->
+  <div id="confirmReminderModal" class="modal-overlay">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 class="modal-title">💬 Confirmar Envio no WhatsApp</h3>
+        <button class="modal-close" onclick="closeModal('confirmReminderModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+          Revise as informações e a mensagem que será enviada para o paciente solicitando confirmação de presença (1 para confirmar, 2 para reagendar):
+        </p>
+
+        <div style="background: var(--bg-main); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 1rem;">
+          <div style="font-weight: 700; color: var(--primary); font-size: 0.95rem;" id="confirmPatientName">Paciente</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">
+            📞 WhatsApp: <strong id="confirmPatientPhone"></strong> | ⏰ Horário: <strong id="confirmPatientTime"></strong>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">
+            🩺 Procedimento: <span id="confirmPatientService"></span> (<span id="confirmPatientDoctor"></span>)
+          </div>
+        </div>
+
+        <label class="form-label" style="font-size: 0.82rem;">Prévia da Mensagem no WhatsApp:</label>
+        <div id="confirmMessagePreview" style="background: #E7F6ED; border-left: 4px solid #10B981; border-radius: var(--radius-sm); padding: 0.85rem 1rem; font-family: monospace; font-size: 0.82rem; white-space: pre-wrap; color: #064E3B; max-height: 200px; overflow-y: auto;">
+          <!-- Message text -->
+        </div>
+
+        <div style="margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;">
+          <button id="btnExecuteSendZap" class="btn btn-whatsapp" style="width: 100%; justify-content: center; padding: 10px; font-size: 0.95rem; font-weight: 700;" onclick="executeSendWhatsAppReminder()">
+            ✅ Confirmar e Abrir WhatsApp Agora
+          </button>
+          <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
+            <button class="btn btn-outline" style="flex: 1; font-size: 0.82rem; color: #DC2626;" onclick="markReminderAsDoNotSend()">
+              🚫 Não Enviar para Este
+            </button>
+            <button class="btn btn-outline" style="flex: 1; font-size: 0.82rem;" onclick="closeModal('confirmReminderModal')">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Mobile Bottom Bar -->
+  
+  <nav class="bottom-nav">
+    <button class="bottom-nav-item active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+      <span class="bottom-nav-icon">✨</span>
+      <span>Início</span>
+    </button>
+    <button class="bottom-nav-item" onclick="startBooking()">
+      <span class="bottom-nav-icon">📅</span>
+      <span>Agendar</span>
+    </button>
+    <button class="bottom-nav-item" onclick="openMyBookingsModal()">
+      <span class="bottom-nav-icon">🔍</span>
+      <span>Minhas Consultas</span>
+    </button>
+  </nav>
+
+  <script src="js/app.js?v=3.0.0"></script>
+</body>
+</html>
+

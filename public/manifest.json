@@ -1,0 +1,17 @@
+{
+  "name": "EspaçoVida",
+  "short_name": "Espaço Vida",
+  "description": "EspaçoVida - Saúde, Estética e Bem-Estar",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8FBFB",
+  "theme_color": "#1E3A8A",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
